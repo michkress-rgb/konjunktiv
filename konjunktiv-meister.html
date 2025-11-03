@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konjunktiv-Meister - Interaktives Lernprogramm</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar-container {
+            background: rgba(255,255,255,0.3);
+            height: 30px;
+            border-radius: 15px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #43e97b 0%, #38f9d7 100%);
+            height: 100%;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            padding: 20px;
+            background: #f8f9fa;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            position: relative;
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .nav-btn:not(.active):not(.locked) {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #333;
+        }
+
+        .nav-btn:not(.active):not(.locked):hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .nav-btn.locked {
+            background: #ccc;
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        .nav-btn.completed::after {
+            content: '✓';
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #43e97b;
+            color: white;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+        }
+
+        .content {
+            padding: 40px;
+            min-height: 500px;
+        }
+
+        .module {
+            display: none;
+        }
+
+        .module.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .theory-box {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .theory-box h2 {
+            color: #d35400;
+            margin-bottom: 15px;
+        }
+
+        .example-box {
+            background: white;
+            padding: 15px;
+            border-left: 4px solid #3498db;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .exercise-box {
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 25px 0;
+        }
+
+        .exercise-box h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+
+        .drag-exercise {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .sentence-builder {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            min-height: 80px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .word-option {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: move;
+            user-select: none;
+            font-weight: bold;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .word-option:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .word-option.dragging {
+            opacity: 0.5;
+        }
+
+        .drop-zone {
+            background: #f8f9fa;
+            border: 3px dashed #adb5bd;
+            padding: 15px;
+            border-radius: 10px;
+            min-height: 60px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .drop-zone.drag-over {
+            background: #e9ecef;
+            border-color: #495057;
+        }
+
+        .drop-zone.correct {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .drop-zone.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .word-bank {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .verb-transformer {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .verb-input-section {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .verb-input-section input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .conjugation-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .conjugation-table th,
+        .conjugation-table td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .conjugation-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .conjugation-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .feedback {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .score-display {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .score-display h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .scenario-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .mastery-test {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        .test-question {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .option-btn {
+            background: #f8f9fa;
+            border: 2px solid #ddd;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 0;
+            transition: all 0.3s;
+            display: block;
+            width: 100%;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            background: #e9ecef;
+            border-color: #667eea;
+        }
+
+        .option-btn.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .option-btn.correct {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+
+        .option-btn.incorrect {
+            background: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        .trophy {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .trophy-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+            }
+
+            .nav-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Konjunktiv-Meister</h1>
+            <p>Meistere Konjunktiv I und II spielerisch!</p>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar">0%</div>
+            </div>
+        </div>
+
+        <div class="nav-buttons" id="navButtons"></div>
+
+        <div class="content" id="content">
+            <!-- Module 1: Einführung Konjunktiv I -->
+            <div class="module" id="module1">
+                <div class="theory-box">
+                    <h2>Modul 1: Konjunktiv I - Grundlagen</h2>
+                    <p><strong>Hauptfunktion:</strong> Indirekte Rede (reported speech)</p>
+                    <p>Der Konjunktiv I wird verwendet, um die Aussage einer anderen Person neutral und distanziert wiederzugeben, ohne sie zu bewerten.</p>
+                    
+                    <div class="example-box">
+                        <p><strong>Direkte Rede:</strong> Er sagt: „Ich bin krank."</p>
+                        <p><strong>Indirekte Rede:</strong> Er sagt, er <strong>sei</strong> krank.</p>
+                    </div>
+
+                    <h3>Bildung des Konjunktiv I:</h3>
+                    <p>Verbstamm + Konjunktiv I-Endungen: -e, -est, -e, -en, -et, -en</p>
+                    
+                    <div class="example-box">
+                        <p><strong>Beispiel: sein</strong></p>
+                        <p>ich sei, du seiest, er/sie/es sei, wir seien, ihr seiet, sie seien</p>
+                    </div>
+                </div>
+
+                <div class="exercise-box">
+                    <h3>Übung 1: Verwandle in indirekte Rede</h3>
+                    <p class="sentence-prompt">Maria sagt: „Ich habe keine Zeit."</p>
+                    <p>Maria sagt, sie _____ keine Zeit.</p>
+                    <div class="word-bank" id="exercise1Words">
+                        <div class="word-option" draggable="true" data-correct="true">habe</div>
+                        <div class="word-option" draggable="true" data-correct="false">hat</div>
+                        <div class="word-option" draggable="true" data-correct="false">hätte</div>
+                        <div class="word-option" draggable="true" data-correct="false">haben</div>
+                    </div>
+                    <div class="drop-zone" id="dropZone1" data-exercise="1"></div>
+                    <button class="btn" onclick="checkExercise(1)">Überprüfen</button>
+                    <div id="feedback1"></div>
+                </div>
+
+                <div class="exercise-box">
+                    <h3>Übung 2: Wähle die richtige Form</h3>
+                    <p class="sentence-prompt">Der Lehrer berichtet: „Die Schüler sind sehr fleißig."</p>
+                    <p>Der Lehrer berichtet, die Schüler _____ sehr fleißig.</p>
+                    <div class="word-bank" id="exercise2Words">
+                        <div class="word-option" draggable="true" data-correct="true">seien</div>
+                        <div class="word-option" draggable="true" data-correct="false">sind</div>
+                        <div class="word-option" draggable="true" data-correct="false">wären</div>
+                        <div class="word-option" draggable="true" data-correct="false">sei</div>
+                    </div>
+                    <div class="drop-zone" id="dropZone2" data-exercise="2"></div>
+                    <button class="btn" onclick="checkExercise(2)">Überprüfen</button>
+                    <div id="feedback2"></div>
+                </div>
+
+                <button class="btn" onclick="completeModule(1)" style="margin-top: 20px;">Modul abschließen</button>
+            </div>
+
+            <!-- Module 2: Einführung Konjunktiv II -->
+            <div class="module" id="module2">
+                <div class="theory-box">
+                    <h2>Modul 2: Konjunktiv II - Grundlagen</h2>
+                    <p><strong>Hauptfunktionen:</strong> Irrealität, Wünsche, Höflichkeit</p>
+                    
+                    <h3>Verwendung:</h3>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li><strong>Irreale Bedingungen:</strong> Wenn ich Zeit hätte, würde ich kommen.</li>
+                        <li><strong>Wünsche:</strong> Ich wünschte, ich wäre reich.</li>
+                        <li><strong>Höflichkeit:</strong> Könnten Sie mir helfen?</li>
+                    </ul>
+
+                    <h3 style="margin-top: 20px;">Bildung:</h3>
+                    <p>Präteritumstamm + Umlaut (wo möglich) + Endungen</p>
+                    
+                    <div class="example-box">
+                        <p><strong>haben:</strong> ich hätte, du hättest, er/sie/es hätte</p>
+                        <p><strong>sein:</strong> ich wäre, du wärst, er/sie/es wäre</p>
+                        <p><strong>können:</strong> ich könnte, du könntest, er/sie/es könnte</p>
+                    </div>
+                </div>
+
+                <div class="exercise-box">
+                    <h3>Übung 3: Bilde irreale Bedingungssätze</h3>
+                    <p class="sentence-prompt">Wenn ich Geld _____, würde ich reisen.</p>
+                    <div class="word-bank" id="exercise3Words">
+                        <div class="word-option" draggable="true" data-correct="true">hätte</div>
+                        <div class="word-option" draggable="true" data-correct="false">habe</div>
+                        <div class="word-option" draggable="true" data-correct="false">hatte</div>
+                        <div class="word-option" draggable="true" data-correct="false">hät</div>
+                    </div>
+                    <div class="drop-zone" id="dropZone3" data-exercise="3"></div>
+                    <button class="btn" onclick="checkExercise(3)">Überprüfen</button>
+                    <div id="feedback3"></div>
+                </div>
+
+                <div class="exercise-box">
+                    <h3>Übung 4: Höfliche Bitten</h3>
+                    <p class="sentence-prompt">_____ Sie mir bitte helfen?</p>
+                    <div class="word-bank" id="exercise4Words">
+                        <div class="word-option" draggable="true" data-correct="true">Könnten</div>
+                        <div class="word-option" draggable="true" data-correct="false">Können</div>
+                        <div class="word-option" draggable="true" data-correct="false">Konnten</div>
+                        <div class="word-option" draggable="true" data-correct="false">Könnte</div>
+                    </div>
+                    <div class="drop-zone" id="dropZone4" data-exercise="4"></div>
+                    <button class="btn" onclick="checkExercise(4)">Überprüfen</button>
+                    <div id="feedback4"></div>
+                </div>
+
+                <button class="btn" onclick="completeModule(2)" style="margin-top: 20px;">Modul abschließen</button>
+            </div>
+
+            <!-- Module 3: Unterschiede -->
+            <div class="module" id="module3">
+                <div class="theory-box">
+                    <h2>Modul 3: Konjunktiv I vs. Konjunktiv II</h2>
+                    
+                    <table style="width: 100%; margin-top: 20px; background: white; border-collapse: collapse;">
+                        <tr style="background: #667eea; color: white;">
+                            <th style="padding: 15px; border: 1px solid #ddd;">Konjunktiv I</th>
+                            <th style="padding: 15px; border: 1px solid #ddd;">Konjunktiv II</th>
+                        </tr>
+                        <tr>
+                            <td style="padding: 15px; border: 1px solid #ddd;">Indirekte Rede (neutral)</td>
+                            <td style="padding: 15px; border: 1px solid #ddd;">Irrealität, Wünsche, Höflichkeit</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 15px; border: 1px solid #ddd;">Er sagt, er <strong>sei</strong> müde.</td>
+                            <td style="padding: 15px; border: 1px solid #ddd;">Wenn ich Zeit <strong>hätte</strong>...</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 15px; border: 1px solid #ddd;">Vom Präsensstamm</td>
+                            <td style="padding: 15px; border: 1px solid #ddd;">Vom Präteritumstamm</td>
+                        </tr>
+                    </table>
+
+                    <div class="example-box" style="margin-top: 20px;">
+                        <h3>Wichtig:</h3>
+                        <p>Wenn Konjunktiv I identisch mit Indikativ ist, verwendet man Konjunktiv II!</p>
+                        <p><strong>Beispiel:</strong> Sie sagen, sie haben Zeit. → Sie sagen, sie <strong>hätten</strong> Zeit.</p>
+                    </div>
+                </div>
+
+                <div class="exercise-box">
+                    <h3>Übung 5: Konjunktiv I oder II?</h3>
+                    <p class="sentence-prompt">Er behauptet, er _____ gestern nicht zuhause gewesen. (sein - Vergangenheit)</p>
+                    <div class="word-bank" id="exercise5Words">
+                        <div class="word-option" draggable="true" data-correct="false">sei</div>
+                        <div class="word-option" draggable="true" data-correct="true">wäre</div>
+                        <div class="word-option" draggable="true" data-correct="false">ist</div>
+                        <div class="word-option" draggable="true" data-correct="false">war</div>
+                    </div>
+                    <div class="drop-zone" id="dropZone5" data-exercise="5"></div>
+                    <button class="btn" onclick="checkExercise(5)">Überprüfen</button>
+                    <div id="feedback5"></div>
+                </div>
+
+                <div class="exercise-box">
+                    <h3>Übung 6: Wähle richtig</h3>
+                    <p class="sentence-prompt">Die Zeitung meldet, die Regierung _____ neue Maßnahmen geplant. (haben)</p>
+                    <div class="word-bank" id="exercise6Words">
+                        <div class="word-option" draggable="true" data-correct="true">habe</div>
+                        <div class="word-option" draggable="true" data-correct="false">hätte</div>
+                        <div class="word-option" draggable="true" data-correct="false">hat</div>
+                        <div class="word-option" draggable="true" data-correct="false">hatte</div>
+                    </div>
+                    <div class="drop-zone" id="dropZone6" data-exercise="6"></div>
+                    <button class="btn" onclick="checkExercise(6)">Überprüfen</button>
+                    <div id="feedback6"></div>
+                </div>
+
+                <button class="btn" onclick="completeModule(3)" style="margin-top: 20px;">Modul abschließen</button>
+            </div>
+
+            <!-- Module 4: Verb-Transformator -->
+            <div class="module" id="module4">
+                <div class="theory-box">
+                    <h2>Modul 4: Verb-Transformator</h2>
+                    <p>Gib ein Verb ein und sieh, wie es in Konjunktiv I und II konjugiert wird!</p>
+                </div>
+
+                <div class="verb-transformer">
+                    <div class="verb-input-section">
+                        <input type="text" id="verbInput" placeholder="Verb eingeben (z.B. gehen, haben, sein)" />
+                        <button class="btn" onclick="transformVerb()">Transformieren</button>
+                    </div>
+                    <div id="verbOutput"></div>
+                </div>
+
+                <div class="exercise-box">
+                    <h3>Übung 7: Konjugiere selbst</h3>
+                    <p>Forme das Verb "kommen" in Konjunktiv II (3. Person Singular):</p>
+                    <input type="text" id="conjugationInput" placeholder="Deine Antwort" style="width: 100%; padding: 12px; border-radius: 8px; border: 2px solid #ddd; font-size: 1em; margin: 10px 0;">
+                    <button class="btn" onclick="checkConjugation()">Überprüfen</button>
+                    <div id="feedback7"></div>
+                </div>
+
+                <button class="btn" onclick="completeModule(4)" style="margin-top: 20px;">Modul abschließen</button>
+            </div>
+
+            <!-- Module 5: Praxis-Szenarien -->
+            <div class="module" id="module5">
+                <div class="theory-box">
+                    <h2>Modul 5: Praxis-Szenarien</h2>
+                    <p>Wende dein Wissen in realistischen Situationen an!</p>
+                </div>
+
+                <div class="scenario-card">
+                    <h3>Szenario 1: Nachrichtenartikel</h3>
+                    <p><strong>Situation:</strong> Du schreibst einen Artikel und zitierst einen Politiker.</p>
+                    <p><em>Der Minister sagte: "Wir werden die Steuern senken."</em></p>
+                    <p>Verwandle in indirekte Rede:</p>
+                    <div class="word-bank" id="exercise8Words">
+                        <div class="word-option" draggable="true" data-correct="false">Der Minister sagte, sie würden die Steuern senken.</div>
+                        <div class="word-option" draggable="true" data-correct="true">Der Minister sagte, sie werden die Steuern senken.</div>
+                        <div class="word-option" draggable="true" data-correct="false">Der Minister sagte, sie werden die Steuern gesenkt.</div>
+                    </div>
+                    <div class="drop-zone" id="dropZone8" data-exercise="8"></div>
+                    <button class="btn" onclick="checkExercise(8)">Überprüfen</button>
+                    <div id="feedback8"></div>
+                </div>
+
+                <div class="scenario-card">
+                    <h3>Szenario 2: Höfliche E-Mail</h3>
+                    <p><strong>Situation:</strong> Du schreibst eine höfliche Bitte an deinen Chef.</p>
+                    <p>Welcher Satz ist am höflichsten?</p>
+                    <div class="word-bank" id="exercise9Words">
+                        <div class="word-option" draggable="true" data-correct="false">Können Sie mir morgen freigeben?</div>
+                        <div class="word-option" draggable="true" data-correct="true">Könnten Sie mir morgen freigeben?</div>
+                        <div class="word-option" draggable="true" data-correct="false">Konnten Sie mir morgen freigeben?</div>
+                    </div>
+                    <div class="drop-zone" id="dropZone9" data-exercise="9"></div>
+                    <button class="btn" onclick="checkExercise(9)">Überprüfen</button>
+                    <div id="feedback9"></div>
+                </div>
+
+                <div class="scenario-card">
+                    <h3>Szenario 3: Wunschsatz</h3>
+                    <p><strong>Situation:</strong> Du drückst einen irrealen Wunsch aus.</p>
+                    <p>Ich wünschte, ich _____ mehr Zeit.</p>
+                    <div class="word-bank" id="exercise10Words">
+                        <div class="word-option" draggable="true" data-correct="true">hätte</div>
+                        <div class="word-option" draggable="true" data-correct="false">habe</div>
+                        <div class="word-option" draggable="true" data-correct="false">hatte</div>
+                        <div class="word-option" draggable="true" data-correct="false">haben würde</div>
+                    </div>
+                    <div class="drop-zone" id="dropZone10" data-exercise="10"></div>
+                    <button class="btn" onclick="checkExercise(10)">Überprüfen</button>
+                    <div id="feedback10"></div>
+                </div>
+
+                <button class="btn" onclick="completeModule(5)" style="margin-top: 20px;">Modul abschließen</button>
+            </div>
+
+            <!-- Module 6: Meistertest -->
+            <div class="module" id="module6">
+                <div class="mastery-test">
+                    <h2 style="color: white; text-align: center; margin-bottom: 20px;">Meistertest</h2>
+                    <p style="color: white; text-align: center; margin-bottom: 30px;">Beweise dein Können! Erreiche mindestens 80% für das Zertifikat.</p>
+                    
+                    <div id="testContent"></div>
+                    <div id="testResults" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Globale Variablen
+        let currentModule = 1;
+        let completedModules = [];
+        let exerciseStates = {};
+        let testAnswers = [];
+
+        // Verb-Konjugationen
+        const verbConjugations = {
+            sein: {
+                konj1: ['sei', 'seiest', 'sei', 'seien', 'seiet', 'seien'],
+                konj2: ['wäre', 'wärst', 'wäre', 'wären', 'wäret', 'wären']
+            },
+            haben: {
+                konj1: ['habe', 'habest', 'habe', 'haben', 'habet', 'haben'],
+                konj2: ['hätte', 'hättest', 'hätte', 'hätten', 'hättet', 'hätten']
+            },
+            werden: {
+                konj1: ['werde', 'werdest', 'werde', 'werden', 'werdet', 'werden'],
+                konj2: ['würde', 'würdest', 'würde', 'würden', 'würdet', 'würden']
+            },
+            gehen: {
+                konj1: ['gehe', 'gehest', 'gehe', 'gehen', 'gehet', 'gehen'],
+                konj2: ['ginge', 'gingest', 'ginge', 'gingen', 'ginget', 'gingen']
+            },
+            kommen: {
+                konj1: ['komme', 'kommest', 'komme', 'kommen', 'kommet', 'kommen'],
+                konj2: ['käme', 'kämest', 'käme', 'kämen', 'kämet', 'kämen']
+            },
+            können: {
+                konj1: ['könne', 'könnest', 'könne', 'können', 'könnet', 'können'],
+                konj2: ['könnte', 'könntest', 'könnte', 'könnten', 'könntet', 'könnten']
+            },
+            müssen: {
+                konj1: ['müsse', 'müssest', 'müsse', 'müssen', 'müsset', 'müssen'],
+                konj2: ['müsste', 'müsstest', 'müsste', 'müssten', 'müsstet', 'müssten']
+            },
+            wissen: {
+                konj1: ['wisse', 'wissest', 'wisse', 'wissen', 'wisset', 'wissen'],
+                konj2: ['wüsste', 'wüsstest', 'wüsste', 'wüssten', 'wüsstet', 'wüssten']
+            }
+        };
+
+        const modules = [
+            { id: 1, title: 'Konjunktiv I Basis' },
+            { id: 2, title: 'Konjunktiv II Basis' },
+            { id: 3, title: 'Unterschiede' },
+            { id: 4, title: 'Verb-Transformator' },
+            { id: 5, title: 'Praxis-Szenarien' },
+            { id: 6, title: 'Meistertest' }
+        ];
+
+        // Meistertest Fragen
+        const masteryQuestions = [
+            {
+                question: 'Der Wissenschaftler behauptet, die Erde _____ rund.',
+                options: ['ist', 'sei', 'wäre', 'sein'],
+                correct: 1,
+                explanation: 'Konjunktiv I für indirekte Rede: "sei"'
+            },
+            {
+                question: 'Wenn ich mehr Geld _____, würde ich ein Haus kaufen.',
+                options: ['habe', 'hätte', 'hatte', 'haben würde'],
+                correct: 1,
+                explanation: 'Konjunktiv II für irreale Bedingung: "hätte"'
+            },
+            {
+                question: '_____ Sie mir bitte das Salz reichen?',
+                options: ['Können', 'Könnten', 'Konnten', 'Können würden'],
+                correct: 1,
+                explanation: 'Konjunktiv II für höfliche Bitte: "Könnten"'
+            },
+            {
+                question: 'Sie sagten, sie _____ keine Zeit. (haben)',
+                options: ['haben', 'hätten', 'hatten', 'habe'],
+                correct: 1,
+                explanation: 'Konjunktiv II weil Plural identisch mit Indikativ: "hätten"'
+            },
+            {
+                question: 'Ich wünschte, ich _____ im Urlaub.',
+                options: ['bin', 'wäre', 'sei', 'war'],
+                correct: 1,
+                explanation: 'Konjunktiv II für Wunschsatz: "wäre"'
+            },
+            {
+                question: 'Die Lehrerin sagt, die Prüfung _____ morgen stattfinden.',
+                options: ['wird', 'werde', 'würde', 'werden'],
+                correct: 1,
+                explanation: 'Konjunktiv I für indirekte Rede (Zukunft): "werde"'
+            },
+            {
+                question: 'Er tut so, als _____ er alles.',
+                options: ['weiß', 'wisse', 'wüsste', 'wissen würde'],
+                correct: 2,
+                explanation: 'Nach "als" verwendet man Konjunktiv II: "wüsste"'
+            },
+            {
+                question: 'Der Arzt meint, ich _____ mehr Sport treiben.',
+                options: ['soll', 'solle', 'sollte', 'sollen'],
+                correct: 1,
+                explanation: 'Konjunktiv I für indirekte Rede: "solle"'
+            },
+            {
+                question: 'Wenn ich du _____, würde ich das nicht tun.',
+                options: ['bin', 'wäre', 'sei', 'gewesen wäre'],
+                correct: 1,
+                explanation: 'Konjunktiv II in fester Wendung: "wäre"'
+            },
+            {
+                question: 'Man sagt, er _____ gestern gekommen. (Konjunktiv der Vergangenheit)',
+                options: ['sei', 'wäre', 'ist', 'war'],
+                correct: 0,
+                explanation: 'Konjunktiv I Perfekt: "sei gekommen"'
+            }
+        ];
+
+        // Initialisierung
+        function init() {
+            loadProgress();
+            renderNavigation();
+            setupDragAndDrop();
+            showModule(currentModule);
+            updateProgress();
+        }
+
+        // Navigation rendern
+        function renderNavigation() {
+            const navButtons = document.getElementById('navButtons');
+            navButtons.innerHTML = '';
+            
+            modules.forEach(module => {
+                const btn = document.createElement('button');
+                btn.className = 'nav-btn';
+                btn.textContent = module.title;
+                
+                if (module.id === currentModule) {
+                    btn.classList.add('active');
+                }
+                
+                if (completedModules.includes(module.id)) {
+                    btn.classList.add('completed');
+                }
+                
+                if (module.id === 6 && completedModules.length < 5) {
+                    btn.classList.add('locked');
+                    btn.disabled = true;
+                } else if (module.id > currentModule && !completedModules.includes(module.id)) {
+                    btn.classList.add('locked');
+                    btn.disabled = true;
+                }
+                
+                btn.onclick = () => {
+                    if (!btn.disabled) {
+                        showModule(module.id);
+                    }
+                };
+                
+                navButtons.appendChild(btn);
+            });
+        }
+
+        // Modul anzeigen
+        function showModule(moduleId) {
+            document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+            document.getElementById(`module${moduleId}`).classList.add('active');
+            currentModule = moduleId;
+            renderNavigation();
+            
+            if (moduleId === 6) {
+                loadMasteryTest();
+            }
+        }
+
+        // Drag & Drop Setup
+        function setupDragAndDrop() {
+            document.addEventListener('dragstart', e => {
+                if (e.target.classList.contains('word-option')) {
+                    e.target.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/html', e.target.outerHTML);
+                    e.dataTransfer.setData('isCorrect', e.target.dataset.correct);
+                }
+            });
+
+            document.addEventListener('dragend', e => {
+                if (e.target.classList.contains('word-option')) {
+                    e.target.classList.remove('dragging');
+                }
+            });
+
+            document.addEventListener('dragover', e => {
+                if (e.target.classList.contains('drop-zone')) {
+                    e.preventDefault();
+                    e.target.classList.add('drag-over');
+                }
+            });
+
+            document.addEventListener('dragleave', e => {
+                if (e.target.classList.contains('drop-zone')) {
+                    e.target.classList.remove('drag-over');
+                }
+            });
+
+            document.addEventListener('drop', e => {
+                if (e.target.classList.contains('drop-zone')) {
+                    e.preventDefault();
+                    e.target.classList.remove('drag-over');
+                    
+                    const isCorrect = e.dataTransfer.getData('isCorrect');
+                    const html = e.dataTransfer.getData('text/html');
+                    
+                    e.target.innerHTML = html;
+                    e.target.dataset.userAnswer = isCorrect;
+                    
+                    const newElement = e.target.querySelector('.word-option');
+                    if (newElement) {
+                        newElement.draggable = false;
+                        newElement.style.cursor = 'default';
+                    }
+                }
+            });
+        }
+
+        // Übung überprüfen
+        function checkExercise(exerciseNum) {
+            const dropZone = document.getElementById(`dropZone${exerciseNum}`);
+            const feedback = document.getElementById(`feedback${exerciseNum}`);
+            
+            if (!dropZone.dataset.userAnswer) {
+                feedback.innerHTML = '<div class="feedback incorrect">Bitte wähle eine Antwort!</div>';
+                return;
+            }
+            
+            const isCorrect = dropZone.dataset.userAnswer === 'true';
+            
+            if (isCorrect) {
+                dropZone.classList.add('correct');
+                feedback.innerHTML = '<div class="feedback correct">Richtig! Sehr gut!</div>';
+                exerciseStates[`exercise${exerciseNum}`] = true;
+            } else {
+                dropZone.classList.add('incorrect');
+                feedback.innerHTML = '<div class="feedback incorrect">Leider falsch. Versuche es noch einmal!</div>';
+                setTimeout(() => {
+                    dropZone.innerHTML = '';
+                    dropZone.classList.remove('incorrect');
+                    dropZone.dataset.userAnswer = '';
+                    feedback.innerHTML = '';
+                }, 2000);
+            }
+            
+            saveProgress();
+        }
+
+        // Verb transformieren
+        function transformVerb() {
+            const input = document.getElementById('verbInput').value.toLowerCase().trim();
+            const output = document.getElementById('verbOutput');
+            
+            if (!input) {
+                output.innerHTML = '<p style="color: #e74c3c;">Bitte gib ein Verb ein!</p>';
+                return;
+            }
+            
+            if (!verbConjugations[input]) {
+                output.innerHTML = `<p style="color: #e74c3c;">Verb "${input}" ist nicht in der Datenbank. Versuche: sein, haben, werden, gehen, kommen, können, müssen, wissen</p>`;
+                return;
+            }
+            
+            const konj = verbConjugations[input];
+            const persons = ['ich', 'du', 'er/sie/es', 'wir', 'ihr', 'sie/Sie'];
+            
+            output.innerHTML = `
+                <h3 style="margin-bottom: 15px;">Konjugation: ${input}</h3>
+                <table class="conjugation-table">
+                    <thead>
+                        <tr>
+                            <th>Person</th>
+                            <th>Konjunktiv I</th>
+                            <th>Konjunktiv II</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${persons.map((person, i) => `
+                            <tr>
+                                <td><strong>${person}</strong></td>
+                                <td>${konj.konj1[i]}</td>
+                                <td>${konj.konj2[i]}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // Konjugation überprüfen
+        function checkConjugation() {
+            const input = document.getElementById('conjugationInput').value.toLowerCase().trim();
+            const feedback = document.getElementById('feedback7');
+            
+            if (input === 'käme') {
+                feedback.innerHTML = '<div class="feedback correct">Richtig! "käme" ist die korrekte Form von "kommen" in Konjunktiv II (3. Person Singular).</div>';
+                exerciseStates['exercise7'] = true;
+                saveProgress();
+            } else {
+                feedback.innerHTML = '<div class="feedback incorrect">Leider falsch. Die richtige Form ist "käme" (mit Umlaut!).</div>';
+            }
+        }
+
+        // Modul abschließen
+        function completeModule(moduleId) {
+            if (!completedModules.includes(moduleId)) {
+                completedModules.push(moduleId);
+                saveProgress();
+            }
+            
+            updateProgress();
+            renderNavigation();
+            
+            if (moduleId < 6) {
+                showModule(moduleId + 1);
+            }
+        }
+
+        // Fortschritt aktualisieren
+        function updateProgress() {
+            const progress = (completedModules.length / 5) * 100;
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.width = progress + '%';
+            progressBar.textContent = Math.round(progress) + '%';
+        }
+
+        // Meistertest laden
+        function loadMasteryTest() {
+            const testContent = document.getElementById('testContent');
+            testAnswers = new Array(masteryQuestions.length).fill(null);
+            
+            testContent.innerHTML = masteryQuestions.map((q, index) => `
+                <div class="test-question">
+                    <h3>Frage ${index + 1}</h3>
+                    <p style="font-size: 1.1em; margin: 15px 0;">${q.question}</p>
+                    ${q.options.map((option, optIndex) => `
+                        <button class="option-btn" onclick="selectAnswer(${index}, ${optIndex})" id="q${index}opt${optIndex}">
+                            ${option}
+                        </button>
+                    `).join('')}
+                </div>
+            `).join('');
+            
+            testContent.innerHTML += '<button class="btn" onclick="submitTest()" style="margin: 20px auto; display: block;">Test abschließen</button>';
+        }
+
+        // Antwort auswählen
+        function selectAnswer(questionIndex, optionIndex) {
+            // Entferne alle vorherigen Auswahlen für diese Frage
+            for (let i = 0; i < masteryQuestions[questionIndex].options.length; i++) {
+                const btn = document.getElementById(`q${questionIndex}opt${i}`);
+                if (btn) btn.classList.remove('selected');
+            }
+            
+            // Markiere die neue Auswahl
+            const selectedBtn = document.getElementById(`q${questionIndex}opt${optionIndex}`);
+            if (selectedBtn) selectedBtn.classList.add('selected');
+            
+            testAnswers[questionIndex] = optionIndex;
+        }
+
+        // Test einreichen
+        function submitTest() {
+            if (testAnswers.includes(null)) {
+                alert('Bitte beantworte alle Fragen!');
+                return;
+            }
+            
+            let correct = 0;
+            masteryQuestions.forEach((q, index) => {
+                const optionIndex = testAnswers[index];
+                const btn = document.getElementById(`q${index}opt${optionIndex}`);
+                
+                if (optionIndex === q.correct) {
+                    correct++;
+                    if (btn) btn.classList.add('correct');
+                } else {
+                    if (btn) btn.classList.add('incorrect');
+                    const correctBtn = document.getElementById(`q${index}opt${q.correct}`);
+                    if (correctBtn) correctBtn.classList.add('correct');
+                }
+                
+                // Erklärung hinzufügen
+                const questionDiv = btn.closest('.test-question');
+                const explanation = document.createElement('p');
+                explanation.style.cssText = 'margin-top: 10px; padding: 10px; background: #fff3cd; border-left: 4px solid #ffc107; border-radius: 5px;';
+                explanation.innerHTML = `<strong>Erklärung:</strong> ${q.explanation}`;
+                questionDiv.appendChild(explanation);
+            });
+            
+            const percentage = (correct / masteryQuestions.length) * 100;
+            const passed = percentage >= 80;
+            
+            const testContent = document.getElementById('testContent');
+            testContent.style.display = 'none';
+            
+            const results = document.getElementById('testResults');
+            results.style.display = 'block';
+            
+            if (passed) {
+                results.innerHTML = `
+                    <div class="trophy">
+                        <div class="trophy-icon" style="font-size: 6em;">🏆</div>
+                        <h2 style="color: white; margin-bottom: 20px;">Herzlichen Glückwunsch!</h2>
+                        <div class="score-display" style="background: white; padding: 30px; border-radius: 15px;">
+                            <h3 style="color: #28a745; font-size: 2em;">Du hast bestanden!</h3>
+                            <p style="font-size: 1.5em; margin: 20px 0;"><strong>${correct} von ${masteryQuestions.length}</strong> Fragen richtig</p>
+                            <p style="font-size: 1.3em; color: #28a745;"><strong>${percentage.toFixed(0)}%</strong></p>
+                            <p style="margin-top: 20px; font-size: 1.1em;">Du bist jetzt ein Konjunktiv-Meister!</p>
+                        </div>
+                        <button class="btn" onclick="location.reload()" style="margin-top: 30px;">Neu starten</button>
+                    </div>
+                `;
+            } else {
+                results.innerHTML = `
+                    <div class="trophy">
+                        <div class="trophy-icon" style="font-size: 6em;">📚</div>
+                        <h2 style="color: white; margin-bottom: 20px;">Noch nicht ganz...</h2>
+                        <div class="score-display" style="background: white; padding: 30px; border-radius: 15px;">
+                            <h3 style="color: #dc3545; font-size: 2em;">Du brauchst mindestens 80%</h3>
+                            <p style="font-size: 1.5em; margin: 20px 0;"><strong>${correct} von ${masteryQuestions.length}</strong> Fragen richtig</p>
+                            <p style="font-size: 1.3em; color: #dc3545;"><strong>${percentage.toFixed(0)}%</strong></p>
+                            <p style="margin-top: 20px; font-size: 1.1em;">Übe noch ein bisschen und versuch es dann nochmal!</p>
+                        </div>
+                        <button class="btn" onclick="retakeTest()" style="margin-top: 30px;">Test wiederholen</button>
+                        <button class="btn" onclick="showModule(1)" style="margin-top: 30px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">Module wiederholen</button>
+                    </div>
+                `;
+            }
+        }
+
+        // Test wiederholen
+        function retakeTest() {
+            document.getElementById('testResults').style.display = 'none';
+            document.getElementById('testContent').style.display = 'block';
+            loadMasteryTest();
+        }
+
+        // Fortschritt speichern
+        function saveProgress() {
+            const progress = {
+                currentModule,
+                completedModules,
+                exerciseStates
+            };
+            localStorage.setItem('konjunktivProgress', JSON.stringify(progress));
+        }
+
+        // Fortschritt laden
+        function loadProgress() {
+            const saved = localStorage.getItem('konjunktivProgress');
+            if (saved) {
+                const progress = JSON.parse(saved);
+                currentModule = progress.currentModule || 1;
+                completedModules = progress.completedModules || [];
+                exerciseStates = progress.exerciseStates || {};
+            }
+        }
+
+        // Bei Seitenladung initialisieren
+        window.onload = init;
+    </script>
+</body>
+</html>
